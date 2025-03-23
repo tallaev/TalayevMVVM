@@ -19,6 +19,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -32,10 +33,16 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.talayevl4.ui.theme.TalayevL4Theme
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -51,6 +58,51 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+// Model
+data class Project(
+    val title: String,
+    val tasksCount: Int,
+    val imageResId: Int = R.drawable.projectimage4 // Ресурс изображения по умолчанию
+)
+
+// ViewModel
+class Screen1ViewModel : ViewModel() {
+    // Состояние UI
+    private val _uiState = MutableStateFlow(Screen1UiState())
+    val uiState: StateFlow<Screen1UiState> = _uiState
+
+    init {
+        loadProjects() // Загружаем проекты при создании ViewModel
+    }
+
+    // Функция для имитации загрузки данных
+    private fun loadProjects() {
+        viewModelScope.launch {
+            val projects = listOf(
+                Project("Внести правки по дизайну\nна экран регистрации", 4),
+                Project("Разработать новый экран\nдля профиля пользователя", 2),
+                Project("Оптимизировать загрузку\nданных на главной странице", 7),
+                Project("Создать анимацию\nдля переходов между экранами", 1)
+            )
+            _uiState.value = Screen1UiState(projects = projects)
+        }
+    }
+
+    // Обработка клика по проекту
+    fun onProjectClick(project: Project): String? {
+        return when (project.title) {
+            "Внести правки по дизайну\nна экран регистрации" -> "screen2"
+            else -> null // Нет навигации для других проектов
+        }
+    }
+}
+
+// Состояние экрана
+data class Screen1UiState(
+    val projects: List<Project> = emptyList()
+)
+
+// View
 @Composable
 fun AppNavigation(modifier: Modifier = Modifier) {
     val navController = rememberNavController()
@@ -64,8 +116,14 @@ fun AppNavigation(modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun Screen1(modifier: Modifier = Modifier, navigate: (String) -> Unit) {
+fun Screen1(
+    modifier: Modifier = Modifier,
+    navigate: (String) -> Unit,
+    viewModel: Screen1ViewModel = viewModel() // Подключаем ViewModel
+) {
+    val uiState = viewModel.uiState.collectAsState() // Получаем состояние
     val scrollState = rememberScrollState()
+
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -97,23 +155,18 @@ fun Screen1(modifier: Modifier = Modifier, navigate: (String) -> Unit) {
                     .padding(horizontal = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                ProjectCard(
-                    title = "Внести правки по дизайну\nна экран регистрации",
-                    tasksCount = 4,
-                    onClick = { navigate("screen2") }
-                )
-                ProjectCard(
-                    title = "Разработать новый экран\nдля профиля пользователя",
-                    tasksCount = 2
-                )
-                ProjectCard(
-                    title = "Оптимизировать загрузку\nданных на главной странице",
-                    tasksCount = 7
-                )
-                ProjectCard(
-                    title = "Создать анимацию\nдля переходов между экранами",
-                    tasksCount = 1
-                )
+                // Отображаем проекты из состояния
+                uiState.value.projects.forEach { project ->
+                    ProjectCard(
+                        title = project.title,
+                        tasksCount = project.tasksCount,
+                        onClick = {
+                            viewModel.onProjectClick(project)?.let { route ->
+                                navigate(route)
+                            }
+                        }
+                    )
+                }
             }
         }
 
@@ -154,7 +207,6 @@ fun Screen2(modifier: Modifier = Modifier, navigate: (String) -> Unit) {
                         contentDescription = "Settings",
                         tint = Color(0xFF262626),
                         modifier = Modifier.size(24.dp)
-
                     )
                 }
             }
@@ -323,7 +375,6 @@ fun Screen3(modifier: Modifier = Modifier, navigate: (String) -> Unit) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 TopAppBar()
-
             }
 
             Column(
@@ -563,9 +614,6 @@ fun Screen3(modifier: Modifier = Modifier, navigate: (String) -> Unit) {
         }
 
         TabBar(navigate, currentScreen = "screen3")
-
-
-
     }
 }
 
@@ -862,7 +910,6 @@ fun TopAppBar() {
             modifier = Modifier.weight(1f),
             textAlign = androidx.compose.ui.text.style.TextAlign.Center
         )
-
         Spacer(modifier = Modifier.width(48.dp))
     }
 }
