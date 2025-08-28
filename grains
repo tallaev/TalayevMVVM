@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grains - Coffee</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css" />
+  <meta name="description" content="Grains - Minimal 250g coffee bags" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="brand">Grains</div>
+    <nav class="nav-actions">
+      <div class="cart" id="cart">
+        <button class="cart-button" id="cartButton" aria-label="Open cart">
+          <span class="cart-icon" aria-hidden="true">🛒</span>
+          <span class="cart-count" id="cartCount">0</span>
+        </button>
+        <div class="cart-dropdown" id="cartDropdown" aria-live="polite"></div>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container">
+    <h1 class="heading">Minimal 250g Coffee Bags</h1>
+    <section class="products-grid" id="productsGrid"></section>
+  </main>
+
+  <script src="./app.js"></script>
+  
+</body>
+</html>
+
